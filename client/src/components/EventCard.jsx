@@ -1,3 +1,5 @@
+import { formatDateTime } from "../utils/formatDate.js";
+
 export default function EventCard({ event, user, busy, onToggleRsvp }) {
   const attendees = Array.isArray(event.attendees) ? event.attendees : [];
   const isGoing = user
@@ -11,7 +13,7 @@ export default function EventCard({ event, user, busy, onToggleRsvp }) {
         {event.category && <span className="badge">{event.category}</span>}
       </div>
       <p className="muted">
-        {event.date ? new Date(event.date).toLocaleString() : "Date TBA"}
+        {formatDateTime(event.date, "Date TBA")}
         {event.location ? ` · ${event.location}` : ""}
       </p>
       <p>{event.description}</p>

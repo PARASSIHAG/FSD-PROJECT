@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import PageHeader from "../components/PageHeader.jsx";
 import ResourceCard from "../components/ResourceCard.jsx";
 import StatusBanner from "../components/StatusBanner.jsx";
 import { fetchResources } from "../api/resources.js";
@@ -37,35 +38,31 @@ export default function ResourcesPage() {
 
   return (
     <section className="page">
-      <div className="page-header">
-        <div>
-          <h1>Campus Resources</h1>
-          <p className="muted">Browse study rooms, labs, and equipment available to book.</p>
-        </div>
+      <PageHeader
+        title="Campus Resources"
+        subtitle="Browse study rooms, labs, and equipment available to book."
+      >
+        <input
+          type="search"
+          placeholder="Search resources..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label="Search resources"
+        />
 
-        <div className="filter-bar">
-          <input
-            type="search"
-            placeholder="Search resources..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            aria-label="Search resources"
-          />
-
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            aria-label="Filter resources by type"
-          >
-            <option value="all">All types</option>
-            {resourceTypes.map((type) => (
-              <option key={type} value={type}>
-                {type}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+        <select
+          value={typeFilter}
+          onChange={(e) => setTypeFilter(e.target.value)}
+          aria-label="Filter resources by type"
+        >
+          <option value="all">All types</option>
+          {resourceTypes.map((type) => (
+            <option key={type} value={type}>
+              {type}
+            </option>
+          ))}
+        </select>
+      </PageHeader>
 
       {loading && <StatusBanner variant="loading" message="Loading resources..." />}
       <StatusBanner variant="error" message={error} />

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import EventCard from "../components/EventCard.jsx";
+import PageHeader from "../components/PageHeader.jsx";
 import StatusBanner from "../components/StatusBanner.jsx";
 import { fetchEvents, toggleEventRsvp } from "../api/events.js";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -47,31 +48,27 @@ export default function EventsPage() {
 
   return (
     <section className="page">
-      <div className="page-header">
-        <div>
-          <h1>Campus Events</h1>
-          <p className="muted">Discover workshops, seminars, and student meetups.</p>
-        </div>
+      <PageHeader
+        title="Campus Events"
+        subtitle="Discover workshops, seminars, and student meetups."
+      >
+        <input
+          type="search"
+          placeholder="Search events..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label="Search events"
+        />
 
-        <div className="filter-bar">
+        <label className="checkbox-inline">
           <input
-            type="search"
-            placeholder="Search events..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            aria-label="Search events"
+            type="checkbox"
+            checked={upcomingOnly}
+            onChange={(e) => setUpcomingOnly(e.target.checked)}
           />
-
-          <label className="checkbox-inline">
-            <input
-              type="checkbox"
-              checked={upcomingOnly}
-              onChange={(e) => setUpcomingOnly(e.target.checked)}
-            />
-            Upcoming only
-          </label>
-        </div>
-      </div>
+          Upcoming only
+        </label>
+      </PageHeader>
 
       {loading && <StatusBanner variant="loading" message="Loading events..." />}
       <StatusBanner variant="error" message={error} />

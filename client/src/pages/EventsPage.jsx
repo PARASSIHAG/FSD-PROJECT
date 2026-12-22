@@ -3,11 +3,13 @@ import EventCard from "../components/EventCard.jsx";
 import StatusBanner from "../components/StatusBanner.jsx";
 import { fetchEvents, toggleEventRsvp } from "../api/events.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import { filterEvents } from "../utils/eventFilter.js";
 
 export default function EventsPage() {
   const { user } = useAuth();
   const [events, setEvents] = useState([]);
   const [search, setSearch] = useState("");
+  const [upcomingOnly, setUpcomingOnly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");
@@ -41,16 +43,7 @@ export default function EventsPage() {
     }
   };
 
-  const query = search.trim().toLowerCase();
-  const filteredEvents = query
-    ? events.filter(
-        (ev) =>
-          ev.title?.toLowerCase().includes(query) ||
-          ev.category?.toLowerCase().includes(query) ||
-          ev.location?.toLowerCase().includes(query) ||
-          ev.description?.toLowerCase().includes(query)
-      )
-    : events;
+  const filteredEvents = filterEvents(events, { search, upcomingOnly });
 
   return (
     <section className="page">
@@ -68,6 +61,15 @@ export default function EventsPage() {
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search events"
           />
+
+          <label className="checkbox-inline">
+            <input
+              type="checkbox"
+              checked={upcomingOnly}
+              onChange={(e) => setUpcomingOnly(e.target.checked)}
+            />
+            Upcoming only
+          </label>
         </div>
       </div>
 
@@ -77,7 +79,7 @@ export default function EventsPage() {
       {!loading && !error && filteredEvents.length === 0 && (
         <StatusBanner
           variant="muted"
-          message="No events found matching your search."
+          message="No events found matching your filters."
         />
       )}
 

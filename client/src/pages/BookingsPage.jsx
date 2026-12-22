@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import BookingCard from "../components/BookingCard.jsx";
+import PageHeader from "../components/PageHeader.jsx";
 import StatusBanner from "../components/StatusBanner.jsx";
 import { cancelBooking, createBooking, fetchBookings } from "../api/bookings.js";
 import { fetchResources } from "../api/resources.js";
@@ -96,12 +97,10 @@ export default function BookingsPage() {
 
   return (
     <section className="page">
-      <div className="page-header">
-        <div>
-          <h1>My Bookings</h1>
-          <p className="muted">Reserve campus resources and manage your requests.</p>
-        </div>
-
+      <PageHeader
+        title="My Bookings"
+        subtitle="Reserve campus resources and manage your requests."
+      >
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
@@ -112,7 +111,7 @@ export default function BookingsPage() {
           <option value="approved">Approved</option>
           <option value="cancelled">Cancelled</option>
         </select>
-      </div>
+      </PageHeader>
 
       <StatusBanner variant="error" message={error} />
 

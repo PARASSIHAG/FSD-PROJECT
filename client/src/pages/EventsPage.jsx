@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import EventCard from "../components/EventCard.jsx";
+import StatusBanner from "../components/StatusBanner.jsx";
 import { fetchEvents, toggleEventRsvp } from "../api/events.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -59,20 +60,25 @@ export default function EventsPage() {
           <p className="muted">Discover workshops, seminars, and student meetups.</p>
         </div>
 
-        <input
-          type="search"
-          placeholder="Search events..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          aria-label="Search events"
-        />
+        <div className="filter-bar">
+          <input
+            type="search"
+            placeholder="Search events..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search events"
+          />
+        </div>
       </div>
 
-      {loading && <p className="status-text">Loading events...</p>}
-      {error && <p className="error-text">{error}</p>}
+      {loading && <StatusBanner variant="loading" message="Loading events..." />}
+      <StatusBanner variant="error" message={error} />
 
       {!loading && !error && filteredEvents.length === 0 && (
-        <p className="muted">No events found matching your search.</p>
+        <StatusBanner
+          variant="muted"
+          message="No events found matching your search."
+        />
       )}
 
       <div className="card-grid">

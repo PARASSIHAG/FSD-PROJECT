@@ -225,3 +225,17 @@ button:disabled {
     min-width: 0;
   }
 }
+.badge--pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge--approved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge--cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}

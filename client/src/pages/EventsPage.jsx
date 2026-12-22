@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import EventCard from "../components/EventCard.jsx";
 import { fetchEvents, toggleEventRsvp } from "../api/events.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
 export default function EventsPage() {
   const { user } = useAuth();
   const [events, setEvents] = useState([]);
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");
@@ -38,6 +40,17 @@ export default function EventsPage() {
     }
   };
 
+  const query = search.trim().toLowerCase();
+  const filteredEvents = query
+    ? events.filter(
+        (ev) =>
+          ev.title?.toLowerCase().includes(query) ||
+          ev.category?.toLowerCase().includes(query) ||
+          ev.location?.toLowerCase().includes(query) ||
+          ev.description?.toLowerCase().includes(query)
+      )
+    : events;
+
   return (
     <section className="page">
       <div className="page-header">
@@ -45,53 +58,33 @@ export default function EventsPage() {
           <h1>Campus Events</h1>
           <p className="muted">Discover workshops, seminars, and student meetups.</p>
         </div>
+
+        <input
+          type="search"
+          placeholder="Search events..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label="Search events"
+        />
       </div>
 
       {loading && <p className="status-text">Loading events...</p>}
       {error && <p className="error-text">{error}</p>}
 
-      {!loading && !error && events.length === 0 && (
-        <p className="muted">No upcoming events right now.</p>
+      {!loading && !error && filteredEvents.length === 0 && (
+        <p className="muted">No events found matching your search.</p>
       )}
 
       <div className="card-grid">
-        {events.map((ev) => {
-          const attendees = Array.isArray(ev.attendees) ? ev.attendees : [];
-          const isGoing = user
-            ? attendees.some((a) => (typeof a === "string" ? a === user._id : a._id === user._id))
-            : false;
-
-          return (
-            <article key={ev._id} className="card">
-              <div className="card-top">
-                <h2>{ev.title}</h2>
-                {ev.category && <span className="badge">{ev.category}</span>}
-              </div>
-              <p className="muted">
-                {ev.date ? new Date(ev.date).toLocaleString() : "Date TBA"}
-                {ev.location ? ` · ${ev.location}` : ""}
-              </p>
-              <p>{ev.description}</p>
-              <p className="meta">Attendees: {attendees.length}</p>
-
-              {user ? (
-                <button
-                  type="button"
-                  disabled={busyId === ev._id}
-                  onClick={() => handleRsvp(ev._id)}
-                >
-                  {busyId === ev._id
-                    ? "Updating..."
-                    : isGoing
-                      ? "Cancel RSVP"
-                      : "RSVP"}
-                </button>
-              ) : (
-                <p className="muted">Sign in to RSVP</p>
-              )}
-            </article>
-          );
-        })}
+        {filteredEvents.map((ev) => (
+          <EventCard
+            key={ev._id}
+            event={ev}
+            user={user}
+            busy={busyId === ev._id}
+            onToggleRsvp={handleRsvp}
+          />
+        ))}
       </div>
     </section>
   );

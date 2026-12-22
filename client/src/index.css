@@ -196,3 +196,32 @@ button:disabled {
 .status-text {
   color: var(--muted);
 }
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.filter-bar input[type="search"] {
+  min-width: 240px;
+}
+
+@media (max-width: 640px) {
+  .navbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .filter-bar {
+    width: 100%;
+  }
+
+  .filter-bar input[type="search"],
+  .filter-bar select {
+    width: 100%;
+    min-width: 0;
+  }
+}

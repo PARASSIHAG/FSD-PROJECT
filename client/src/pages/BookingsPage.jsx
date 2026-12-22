@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import BookingCard from "../components/BookingCard.jsx";
+import StatusBanner from "../components/StatusBanner.jsx";
 import { cancelBooking, createBooking, fetchBookings } from "../api/bookings.js";
 import { fetchResources } from "../api/resources.js";
 import { validateBookingInput } from "../utils/bookingValidation.js";
@@ -113,7 +114,7 @@ export default function BookingsPage() {
         </select>
       </div>
 
-      {error && <p className="error-text">{error}</p>}
+      <StatusBanner variant="error" message={error} />
 
       <form onSubmit={handleSubmit} className="card stack-form">
         <h2>New Booking</h2>
@@ -169,10 +170,13 @@ export default function BookingsPage() {
         </button>
       </form>
 
-      {loading && <p className="status-text">Loading bookings...</p>}
+      {loading && <StatusBanner variant="loading" message="Loading bookings..." />}
 
       {!loading && visibleBookings.length === 0 && (
-        <p className="muted">No bookings match the selected status.</p>
+        <StatusBanner
+          variant="muted"
+          message="No bookings match the selected status."
+        />
       )}
 
       <div className="card-grid">

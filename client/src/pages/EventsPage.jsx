@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import EventCard from "../components/EventCard.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import ResultCount from "../components/ResultCount.jsx";
 import StatusBanner from "../components/StatusBanner.jsx";
 import { fetchEvents, toggleEventRsvp } from "../api/events.js";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -77,6 +78,14 @@ export default function EventsPage() {
         <StatusBanner
           variant="muted"
           message="No events found matching your filters."
+        />
+      )}
+
+      {!loading && !error && filteredEvents.length > 0 && (
+        <ResultCount
+          count={filteredEvents.length}
+          singular="event"
+          plural="events"
         />
       )}
 

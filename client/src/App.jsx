@@ -6,6 +6,7 @@ import BookingsPage from "./pages/BookingsPage.jsx";
 import EventsPage from "./pages/EventsPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import ResourcesPage from "./pages/ResourcesPage.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 export default function App() {
   return (
@@ -27,6 +28,8 @@ export default function App() {
               }
             />
             <Route path="*" element={<Navigate to="/resources" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
+
           </Routes>
         </main>
       </BrowserRouter>

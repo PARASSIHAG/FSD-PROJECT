@@ -18,7 +18,7 @@ export function validateBookingInput({ resource, startTime, endTime, purpose }) 
     return "End time must be after start time.";
   }
 
-  if (!purpose || !purpose.trim()) {
+  if(!purpose || !purpose.trim()) {
     return "Please enter the purpose for this booking.";
   }
 

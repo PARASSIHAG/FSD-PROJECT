@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import PageHeader from "../components/PageHeader.jsx";
 import ResourceCard from "../components/ResourceCard.jsx";
+import ResultCount from "../components/ResultCount.jsx";
 import StatusBanner from "../components/StatusBanner.jsx";
 import { fetchResources } from "../api/resources.js";
 import { filterResources } from "../utils/resourceFilter.js";
@@ -71,6 +72,14 @@ export default function ResourcesPage() {
         <StatusBanner
           variant="muted"
           message="No resources match your search or type filter."
+        />
+      )}
+
+      {!loading && !error && filteredResources.length > 0 && (
+        <ResultCount
+          count={filteredResources.length}
+          singular="resource"
+          plural="resources"
         />
       )}
 

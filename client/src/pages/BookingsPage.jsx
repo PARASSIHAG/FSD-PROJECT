@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import BookingCard from "../components/BookingCard.jsx";
 import { cancelBooking, createBooking, fetchBookings } from "../api/bookings.js";
 import { fetchResources } from "../api/resources.js";
 
@@ -9,6 +10,7 @@ export default function BookingsPage() {
 
   const [bookings, setBookings] = useState([]);
   const [resources, setResources] = useState([]);
+  const [statusFilter, setStatusFilter] = useState("all");
   const [resourceId, setResourceId] = useState(initialResource);
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
@@ -73,6 +75,11 @@ export default function BookingsPage() {
     }
   };
 
+  const visibleBookings =
+    statusFilter === "all"
+      ? bookings
+      : bookings.filter((b) => b.status === statusFilter);
+
   return (
     <section className="page">
       <div className="page-header">
@@ -80,6 +87,17 @@ export default function BookingsPage() {
           <h1>My Bookings</h1>
           <p className="muted">Reserve campus resources and manage your requests.</p>
         </div>
+
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          aria-label="Filter bookings by status"
+        >
+          <option value="all">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
       </div>
 
       {error && <p className="error-text">{error}</p>}
@@ -140,28 +158,13 @@ export default function BookingsPage() {
 
       {loading && <p className="status-text">Loading bookings...</p>}
 
-      {!loading && bookings.length === 0 && (
-        <p className="muted">You have no bookings yet.</p>
+      {!loading && visibleBookings.length === 0 && (
+        <p className="muted">No bookings match the selected status.</p>
       )}
 
       <div className="card-grid">
-        {bookings.map((b) => (
-          <article key={b._id} className="card">
-            <div className="card-top">
-              <h2>{b.resource?.name || "Resource"}</h2>
-              <span className="badge">{b.status}</span>
-            </div>
-            <p className="muted">
-              {b.startTime ? new Date(b.startTime).toLocaleString() : ""} –{" "}
-              {b.endTime ? new Date(b.endTime).toLocaleString() : ""}
-            </p>
-            <p>{b.purpose}</p>
-            {b.status !== "cancelled" && (
-              <button type="button" onClick={() => handleCancel(b._id)}>
-                Cancel Booking
-              </button>
-            )}
-          </article>
+        {visibleBookings.map((b) => (
+          <BookingCard key={b._id} booking={b} onCancel={handleCancel} />
         ))}
       </div>
     </section>

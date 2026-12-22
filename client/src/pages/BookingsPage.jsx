@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import BookingCard from "../components/BookingCard.jsx";
 import { cancelBooking, createBooking, fetchBookings } from "../api/bookings.js";
 import { fetchResources } from "../api/resources.js";
+import { validateBookingInput } from "../utils/bookingValidation.js";
 
 export default function BookingsPage() {
   const [searchParams] = useSearchParams();
@@ -42,15 +43,27 @@ export default function BookingsPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitting(true);
     setError("");
+
+    const validationError = validateBookingInput({
+      resource: resourceId,
+      startTime,
+      endTime,
+      purpose,
+    });
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setSubmitting(true);
 
     try {
       await createBooking({
         resource: resourceId,
         startTime,
         endTime,
-        purpose,
+        purpose: purpose.trim(),
       });
       setPurpose("");
       setStartTime("");

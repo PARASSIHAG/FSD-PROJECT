@@ -270,3 +270,23 @@ button:disabled {
 .btn-link:hover {
   background: #1f2937;
 }
+.site-footer {
+  margin-top: 3rem;
+  border-top: 1px solid #e5e7eb;
+  padding: 1.25rem 1.5rem;
+}
+
+.site-footer-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+}
+
+.site-footer-inner p {
+  margin: 0;
+}

@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ResourceCard from "../components/ResourceCard.jsx";
+import StatusBanner from "../components/StatusBanner.jsx";
 import { fetchResources } from "../api/resources.js";
+import { filterResources } from "../utils/resourceFilter.js";
 
 export default function ResourcesPage() {
   const [resources, setResources] = useState([]);
-  const [typeFilter, setTypeFilter] = useState("");
   const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -13,34 +15,38 @@ export default function ResourcesPage() {
     setLoading(true);
     setError("");
 
-    fetchResources(typeFilter ? { type: typeFilter } : {})
-      .then((data) => setResources(Array.isArray(data) ? data : data.resources || []))
+    fetchResources()
+      .then((data) =>
+        setResources(Array.isArray(data) ? data : data.resources || [])
+      )
       .catch((err) => setError(err.message || "Failed to load resources"))
       .finally(() => setLoading(false));
-  }, [typeFilter]);
+  }, []);
 
-  const query = search.trim().toLowerCase();
-  const filteredResources = query
-    ? resources.filter(
-        (item) =>
-          item.name?.toLowerCase().includes(query) ||
-          item.location?.toLowerCase().includes(query) ||
-          item.description?.toLowerCase().includes(query)
-      )
-    : resources;
+  const resourceTypes = useMemo(() => {
+    const types = new Set(
+      resources.map((res) => res.type).filter(Boolean)
+    );
+    return Array.from(types).sort((a, b) => a.localeCompare(b));
+  }, [resources]);
+
+  const filteredResources = filterResources(resources, {
+    search,
+    type: typeFilter,
+  });
 
   return (
     <section className="page">
       <div className="page-header">
         <div>
           <h1>Campus Resources</h1>
-          <p className="muted">Browse halls, labs, and shared equipment.</p>
+          <p className="muted">Browse study rooms, labs, and equipment available to book.</p>
         </div>
 
         <div className="filter-bar">
           <input
             type="search"
-            placeholder="Search by name or location..."
+            placeholder="Search resources..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search resources"
@@ -49,26 +55,31 @@ export default function ResourcesPage() {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            aria-label="Filter by resource type"
+            aria-label="Filter resources by type"
           >
-            <option value="">All types</option>
-            <option value="hall">Halls</option>
-            <option value="lab">Labs</option>
-            <option value="equipment">Equipment</option>
+            <option value="all">All types</option>
+            {resourceTypes.map((type) => (
+              <option key={type} value={type}>
+                {type}
+              </option>
+            ))}
           </select>
         </div>
       </div>
 
-      {loading && <p className="status-text">Loading resources...</p>}
-      {error && <p className="error-text">{error}</p>}
+      {loading && <StatusBanner variant="loading" message="Loading resources..." />}
+      <StatusBanner variant="error" message={error} />
 
       {!loading && !error && filteredResources.length === 0 && (
-        <p className="muted">No resources found matching your filters.</p>
+        <StatusBanner
+          variant="muted"
+          message="No resources match your search or type filter."
+        />
       )}
 
       <div className="card-grid">
-        {filteredResources.map((item) => (
-          <ResourceCard key={item._id} resource={item} />
+        {filteredResources.map((res) => (
+          <ResourceCard key={res._id} resource={res} />
         ))}
       </div>
     </section>

@@ -1,12 +1,13 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import Footer from "./components/Footer.jsx";
 import Navbar from "./components/Navbar.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import BookingsPage from "./pages/BookingsPage.jsx";
 import EventsPage from "./pages/EventsPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
-import ResourcesPage from "./pages/ResourcesPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
+import ResourcesPage from "./pages/ResourcesPage.jsx";
 
 export default function App() {
   return (
@@ -27,11 +28,10 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
-            <Route path="*" element={<Navigate to="/resources" replace />} />
             <Route path="*" element={<NotFoundPage />} />
-
           </Routes>
         </main>
+        <Footer />
       </BrowserRouter>
     </AuthProvider>
   );
